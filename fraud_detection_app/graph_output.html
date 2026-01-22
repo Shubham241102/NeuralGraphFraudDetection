@@ -1,0 +1,250 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 550px;
+                 background-color: #0e1117;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+             #loadingBar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width: 100%;
+                 height: 550px;
+                 background-color:rgba(200,200,200,0.8);
+                 -webkit-transition: all 0.5s ease;
+                 -moz-transition: all 0.5s ease;
+                 -ms-transition: all 0.5s ease;
+                 -o-transition: all 0.5s ease;
+                 transition: all 0.5s ease;
+                 opacity:1;
+             }
+
+             #bar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width:20px;
+                 height:20px;
+                 margin:auto auto auto auto;
+                 border-radius:11px;
+                 border:2px solid rgba(30,30,30,0.05);
+                 background: rgb(0, 173, 246); /* Old browsers */
+                 box-shadow: 2px 0px 4px rgba(0,0,0,0.4);
+             }
+
+             #border {
+                 position:absolute;
+                 top:10px;
+                 left:10px;
+                 width:500px;
+                 height:23px;
+                 margin:auto auto auto auto;
+                 box-shadow: 0px 0px 4px rgba(0,0,0,0.2);
+                 border-radius:10px;
+             }
+
+             #text {
+                 position:absolute;
+                 top:8px;
+                 left:530px;
+                 width:30px;
+                 height:50px;
+                 margin:auto auto auto auto;
+                 font-size:22px;
+                 color: #000000;
+             }
+
+             div.outerBorder {
+                 position:relative;
+                 top:400px;
+                 width:600px;
+                 height:44px;
+                 margin:auto auto auto auto;
+                 border:8px solid rgba(0,0,0,0.1);
+                 background: rgb(252,252,252); /* Old browsers */
+                 background: -moz-linear-gradient(top,  rgba(252,252,252,1) 0%, rgba(237,237,237,1) 100%); /* FF3.6+ */
+                 background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,rgba(252,252,252,1)), color-stop(100%,rgba(237,237,237,1))); /* Chrome,Safari4+ */
+                 background: -webkit-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Chrome10+,Safari5.1+ */
+                 background: -o-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Opera 11.10+ */
+                 background: -ms-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* IE10+ */
+                 background: linear-gradient(to bottom,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* W3C */
+                 filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fcfcfc', endColorstr='#ededed',GradientType=0 ); /* IE6-9 */
+                 border-radius:72px;
+                 box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+             }
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+            <div id="loadingBar">
+              <div class="outerBorder">
+                <div id="text">0%</div>
+                <div id="border">
+                  <div id="bar"></div>
+                </div>
+              </div>
+            </div>
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#1f77b4", "font": {"color": "white"}, "id": 0, "label": "User_2114", "shape": "dot", "size": 15, "title": "Risk Score: 0.5986"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 1, "label": "User_4377", "shape": "dot", "size": 15, "title": "Risk Score: 0.4529"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 2, "label": "User_1283", "shape": "dot", "size": 15, "title": "Risk Score: 0.4591"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 3, "label": "User_1867", "shape": "dot", "size": 15, "title": "Risk Score: 0.6003"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 4, "label": "User_1247", "shape": "dot", "size": 15, "title": "Risk Score: 0.4481"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 5, "label": "User_2753", "shape": "dot", "size": 15, "title": "Risk Score: 0.4073"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 6, "label": "User_2540", "shape": "dot", "size": 15, "title": "Risk Score: 0.4107"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 7, "label": "User_2941", "shape": "dot", "size": 15, "title": "Risk Score: 0.6046"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 8, "label": "User_3890", "shape": "dot", "size": 15, "title": "Risk Score: 0.4397"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 9, "label": "User_3009", "shape": "dot", "size": 15, "title": "Risk Score: 0.5783"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 10, "label": "User_1234", "shape": "dot", "size": 15, "title": "Risk Score: 0.5201"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 11, "label": "User_4168", "shape": "dot", "size": 15, "title": "Risk Score: 0.5746"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 12, "label": "User_1668", "shape": "dot", "size": 15, "title": "Risk Score: 0.6212"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 13, "label": "User_1717", "shape": "dot", "size": 15, "title": "Risk Score: 0.5518"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 14, "label": "User_3047", "shape": "dot", "size": 15, "title": "Risk Score: 0.4792"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 15, "label": "User_3566", "shape": "dot", "size": 15, "title": "Risk Score: 0.4793"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 16, "label": "User_3686", "shape": "dot", "size": 15, "title": "Risk Score: 0.5563"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 17, "label": "User_4859", "shape": "dot", "size": 15, "title": "Risk Score: 0.5968"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 18, "label": "User_3570", "shape": "dot", "size": 15, "title": "Risk Score: 0.3540"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 19, "label": "User_1294", "shape": "dot", "size": 15, "title": "Risk Score: 0.3844"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 20, "label": "User_1324", "shape": "dot", "size": 15, "title": "Risk Score: 0.5265"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 21, "label": "User_4240", "shape": "dot", "size": 15, "title": "Risk Score: 0.5025"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 22, "label": "User_2715", "shape": "dot", "size": 15, "title": "Risk Score: 0.6174"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 23, "label": "User_2318", "shape": "dot", "size": 15, "title": "Risk Score: 0.4070"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 24, "label": "User_1573", "shape": "dot", "size": 15, "title": "Risk Score: 0.5787"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 25, "label": "User_4945", "shape": "dot", "size": 15, "title": "Risk Score: 0.4766"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 26, "label": "User_3393", "shape": "dot", "size": 15, "title": "Risk Score: 0.6335"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 27, "label": "User_4657", "shape": "dot", "size": 15, "title": "Risk Score: 0.6041"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 28, "label": "User_1454", "shape": "dot", "size": 15, "title": "Risk Score: 0.6419"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 29, "label": "User_2072", "shape": "dot", "size": 15, "title": "Risk Score: 0.5549"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 30, "label": "User_4714", "shape": "dot", "size": 15, "title": "Risk Score: 0.5726"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 31, "label": "User_4893", "shape": "dot", "size": 15, "title": "Risk Score: 0.6409"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 32, "label": "User_1885", "shape": "dot", "size": 15, "title": "Risk Score: 0.6073"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 33, "label": "User_4754", "shape": "dot", "size": 15, "title": "Risk Score: 0.5814"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 34, "label": "User_1386", "shape": "dot", "size": 15, "title": "Risk Score: 0.6151"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 35, "label": "User_3235", "shape": "dot", "size": 15, "title": "Risk Score: 0.6282"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 36, "label": "User_1016", "shape": "dot", "size": 15, "title": "Risk Score: 0.6099"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 37, "label": "User_4130", "shape": "dot", "size": 15, "title": "Risk Score: 0.5895"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 38, "label": "User_1421", "shape": "dot", "size": 15, "title": "Risk Score: 0.5896"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 39, "label": "User_2677", "shape": "dot", "size": 15, "title": "Risk Score: 0.3657"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 40, "label": "User_3336", "shape": "dot", "size": 15, "title": "Risk Score: 0.5389"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 41, "label": "User_1064", "shape": "dot", "size": 15, "title": "Risk Score: 0.5711"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 42, "label": "User_2061", "shape": "dot", "size": 15, "title": "Risk Score: 0.4183"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 43, "label": "User_2846", "shape": "dot", "size": 15, "title": "Risk Score: 0.6021"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 44, "label": "User_3949", "shape": "dot", "size": 15, "title": "Risk Score: 0.5636"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 45, "label": "User_3311", "shape": "dot", "size": 15, "title": "Risk Score: 0.6086"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 46, "label": "User_2702", "shape": "dot", "size": 15, "title": "Risk Score: 0.5077"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 47, "label": "User_4930", "shape": "dot", "size": 15, "title": "Risk Score: 0.6448"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 48, "label": "User_2428", "shape": "dot", "size": 15, "title": "Risk Score: 0.6708"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 49, "label": "User_4785", "shape": "dot", "size": 15, "title": "Risk Score: 0.5184"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 50, "label": "User_3128", "shape": "dot", "size": 15, "title": "Risk Score: 0.3807"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 51, "label": "User_1426", "shape": "dot", "size": 15, "title": "Risk Score: 0.5450"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 52, "label": "User_3994", "shape": "dot", "size": 15, "title": "Risk Score: 0.6440"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 53, "label": "User_4861", "shape": "dot", "size": 15, "title": "Risk Score: 0.6068"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 54, "label": "User_1297", "shape": "dot", "size": 15, "title": "Risk Score: 0.5829"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 55, "label": "User_2597", "shape": "dot", "size": 15, "title": "Risk Score: 0.6323"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 56, "label": "User_3481", "shape": "dot", "size": 15, "title": "Risk Score: 0.5948"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 57, "label": "User_2000", "shape": "dot", "size": 15, "title": "Risk Score: 0.5540"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 58, "label": "User_1253", "shape": "dot", "size": 15, "title": "Risk Score: 0.4839"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 59, "label": "User_1846", "shape": "dot", "size": 15, "title": "Risk Score: 0.5054"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 60, "label": "User_4175", "shape": "dot", "size": 15, "title": "Risk Score: 0.5750"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 61, "label": "User_2446", "shape": "dot", "size": 15, "title": "Risk Score: 0.5308"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 62, "label": "User_2296", "shape": "dot", "size": 15, "title": "Risk Score: 0.4273"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 63, "label": "User_1145", "shape": "dot", "size": 15, "title": "Risk Score: 0.3869"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 64, "label": "User_3340", "shape": "dot", "size": 15, "title": "Risk Score: 0.5902"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 65, "label": "User_3888", "shape": "dot", "size": 15, "title": "Risk Score: 0.5793"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 66, "label": "User_1677", "shape": "dot", "size": 15, "title": "Risk Score: 0.6171"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 67, "label": "User_4902", "shape": "dot", "size": 15, "title": "Risk Score: 0.4957"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 68, "label": "User_2803", "shape": "dot", "size": 15, "title": "Risk Score: 0.5685"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 69, "label": "User_1189", "shape": "dot", "size": 15, "title": "Risk Score: 0.4555"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 70, "label": "User_2360", "shape": "dot", "size": 15, "title": "Risk Score: 0.5293"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 71, "label": "User_2902", "shape": "dot", "size": 15, "title": "Risk Score: 0.5741"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 72, "label": "User_1707", "shape": "dot", "size": 15, "title": "Risk Score: 0.5931"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 73, "label": "User_1617", "shape": "dot", "size": 15, "title": "Risk Score: 0.4323"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 74, "label": "User_4079", "shape": "dot", "size": 15, "title": "Risk Score: 0.4383"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 75, "label": "User_3035", "shape": "dot", "size": 15, "title": "Risk Score: 0.5799"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 76, "label": "User_1108", "shape": "dot", "size": 15, "title": "Risk Score: 0.4711"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 77, "label": "User_3942", "shape": "dot", "size": 15, "title": "Risk Score: 0.5500"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 78, "label": "User_2743", "shape": "dot", "size": 15, "title": "Risk Score: 0.6116"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 79, "label": "User_2070", "shape": "dot", "size": 15, "title": "Risk Score: 0.6840"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 80, "label": "User_4172", "shape": "dot", "size": 15, "title": "Risk Score: 0.6338"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 81, "label": "User_3090", "shape": "dot", "size": 15, "title": "Risk Score: 0.4974"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 82, "label": "User_3219", "shape": "dot", "size": 15, "title": "Risk Score: 0.6225"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 83, "label": "User_4307", "shape": "dot", "size": 15, "title": "Risk Score: 0.4427"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 84, "label": "User_2470", "shape": "dot", "size": 15, "title": "Risk Score: 0.4795"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 85, "label": "User_1377", "shape": "dot", "size": 15, "title": "Risk Score: 0.4592"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 86, "label": "User_4228", "shape": "dot", "size": 15, "title": "Risk Score: 0.5688"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 87, "label": "User_2012", "shape": "dot", "size": 15, "title": "Risk Score: 0.6954"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 88, "label": "User_2886", "shape": "dot", "size": 15, "title": "Risk Score: 0.4519"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 89, "label": "User_4136", "shape": "dot", "size": 15, "title": "Risk Score: 0.5151"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 90, "label": "User_3418", "shape": "dot", "size": 15, "title": "Risk Score: 0.5115"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 91, "label": "User_2295", "shape": "dot", "size": 15, "title": "Risk Score: 0.5443"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 92, "label": "User_2438", "shape": "dot", "size": 15, "title": "Risk Score: 0.5872"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 93, "label": "User_4820", "shape": "dot", "size": 15, "title": "Risk Score: 0.6365"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 94, "label": "User_2796", "shape": "dot", "size": 15, "title": "Risk Score: 0.5646"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 95, "label": "User_4523", "shape": "dot", "size": 15, "title": "Risk Score: 0.5468"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 96, "label": "User_3326", "shape": "dot", "size": 15, "title": "Risk Score: 0.4309"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 97, "label": "User_4858", "shape": "dot", "size": 15, "title": "Risk Score: 0.4856"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 98, "label": "User_2074", "shape": "dot", "size": 15, "title": "Risk Score: 0.4328"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 99, "label": "User_4310", "shape": "dot", "size": 15, "title": "Risk Score: 0.3782"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 100, "label": "User_4206", "shape": "dot", "size": 15, "title": "Risk Score: 0.5413"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 101, "label": "User_3773", "shape": "dot", "size": 15, "title": "Risk Score: 0.5142"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 102, "label": "User_1148", "shape": "dot", "size": 15, "title": "Risk Score: 0.4507"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 103, "label": "User_2284", "shape": "dot", "size": 15, "title": "Risk Score: 0.4745"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 104, "label": "User_4763", "shape": "dot", "size": 15, "title": "Risk Score: 0.3784"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 105, "label": "User_2661", "shape": "dot", "size": 15, "title": "Risk Score: 0.4493"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 106, "label": "User_1276", "shape": "dot", "size": 15, "title": "Risk Score: 0.6302"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 107, "label": "User_1976", "shape": "dot", "size": 15, "title": "Risk Score: 0.5756"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 108, "label": "User_1374", "shape": "dot", "size": 15, "title": "Risk Score: 0.3332"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 109, "label": "User_3943", "shape": "dot", "size": 15, "title": "Risk Score: 0.4368"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 110, "label": "User_3849", "shape": "dot", "size": 15, "title": "Risk Score: 0.6490"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 111, "label": "User_2141", "shape": "dot", "size": 15, "title": "Risk Score: 0.5977"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 112, "label": "User_4339", "shape": "dot", "size": 15, "title": "Risk Score: 0.5865"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 113, "label": "User_4447", "shape": "dot", "size": 15, "title": "Risk Score: 0.7298"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 114, "label": "User_2823", "shape": "dot", "size": 15, "title": "Risk Score: 0.5356"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 115, "label": "User_4247", "shape": "dot", "size": 15, "title": "Risk Score: 0.4210"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 116, "label": "User_4508", "shape": "dot", "size": 15, "title": "Risk Score: 0.5332"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 117, "label": "User_2460", "shape": "dot", "size": 15, "title": "Risk Score: 0.5087"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 118, "label": "User_4716", "shape": "dot", "size": 15, "title": "Risk Score: 0.6415"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 119, "label": "User_2416", "shape": "dot", "size": 15, "title": "Risk Score: 0.6158"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 120, "label": "User_4536", "shape": "dot", "size": 15, "title": "Risk Score: 0.6054"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 121, "label": "User_4959", "shape": "dot", "size": 15, "title": "Risk Score: 0.3967"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 122, "label": "User_4090", "shape": "dot", "size": 15, "title": "Risk Score: 0.6297"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 123, "label": "User_1181", "shape": "dot", "size": 15, "title": "Risk Score: 0.5565"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 124, "label": "User_2301", "shape": "dot", "size": 15, "title": "Risk Score: 0.3453"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 125, "label": "User_1121", "shape": "dot", "size": 15, "title": "Risk Score: 0.6218"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 126, "label": "User_3212", "shape": "dot", "size": 15, "title": "Risk Score: 0.4869"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 127, "label": "User_1955", "shape": "dot", "size": 15, "title": "Risk Score: 0.6408"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 128, "label": "User_3576", "shape": "dot", "size": 15, "title": "Risk Score: 0.6067"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 129, "label": "User_4022", "shape": "dot", "size": 15, "title": "Risk Score: 0.4484"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 130, "label": "User_1561", "shape": "dot", "size": 15, "title": "Risk Score: 0.4539"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 131, "label": "User_3978", "shape": "dot", "size": 15, "title": "Risk Score: 0.6246"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 132, "label": "User_4013", "shape": "dot", "size": 15, "title": "Risk Score: 0.5388"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 133, "label": "User_3334", "shape": "dot", "size": 15, "title": "Risk Score: 0.6339"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 134, "label": "User_4946", "shape": "dot", "size": 15, "title": "Risk Score: 0.5792"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 135, "label": "User_1809", "shape": "dot", "size": 15, "title": "Risk Score: 0.5529"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 136, "label": "User_1760", "shape": "dot", "size": 15, "title": "Risk Score: 0.5283"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 137, "label": "User_2531", "shape": "dot", "size": 15, "title": "Risk Score: 0.5951"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 138, "label": "User_2669", "shape": "dot", "size": 15, "title": "Risk Score: 0.5591"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 139, "label": "User_1260", "shape": "dot", "size": 15, "title": "Risk Score: 0.6980"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 140, "label": "User_2591", "shape": "dot", "size": 15, "title": "Risk Score: 0.5671"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 141, "label": "User_3342", "shape": "dot", "size": 15, "title": "Risk Score: 0.4399"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 142, "label": "User_2905", "shape": "dot", "size": 15, "title": "Risk Score: 0.4958"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 143, "label": "User_1290", "shape": "dot", "size": 15, "title": "Risk Score: 0.4913"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 144, "label": "User_4658", "shape": "dot", "size": 15, "title": "Risk Score: 0.3945"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 145, "label": "User_4903", "shape": "dot", "size": 15, "title": "Risk Score: 0.5926"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 146, "label": "User_2149", "shape": "dot", "size": 15, "title": "Risk Score: 0.5446"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 147, "label": "User_3263", "shape": "dot", "size": 15, "title": "Risk Score: 0.6340"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 148, "label": "User_2863", "shape": "dot", "size": 15, "title": "Risk Score: 0.4397"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 149, "label": "User_3649", "shape": "dot", "size": 15, "title": "Risk Score: 0.5487"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 150, "label": "User_1360", "shape": "dot", "size": 15, "title": "Risk Score: 0.5794"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 151, "label": "User_3529", "shape": "dot", "size": 15, "title": "Risk Score: 0.6637"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 152, "label": "User_4108", "shape": "dot", "size": 15, "title": "Risk Score: 0.5915"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 153, "label": "User_2398", "shape": "dot", "size": 15, "title": "Risk Score: 0.5458"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 154, "label": "User_4388", "shape": "dot", "size": 15, "title": "Risk Score: 0.5862"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 155, "label": "User_1650", "shape": "dot", "size": 15, "title": "Risk Score: 0.5069"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 156, "label": "User_2217", "shape": "dot", "size": 15, "title": "Risk Score: 0.5442"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 157, "label": "User_2552", "shape": "dot", "size": 15, "title": "Risk Score: 0.5502"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 158, "label": "User_2562", "shape": "dot", "size": 15, "title": "Risk Score: 0.6161"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 159, "label": "User_2463", "shape": "dot", "size": 15, "title": "Risk Score: 0.4115"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 160, "label": "User_3810", "shape": "dot", "size": 15, "title": "Risk Score: 0.3835"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 161, "label": "User_4697", "shape": "dot", "size": 15, "title": "Risk Score: 0.5787"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 162, "label": "User_1003", "shape": "dot", "size": 15, "title": "Risk Score: 0.4650"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 163, "label": "User_3680", "shape": "dot", "size": 15, "title": "Risk Score: 0.5888"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 164, "label": "User_1761", "shape": "dot", "size": 15, "title": "Risk Score: 0.5588"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 165, "label": "User_4693", "shape": "dot", "size": 15, "title": "Risk Score: 0.5559"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 166, "label": "User_4799", "shape": "dot", "size": 15, "title": "Risk Score: 0.4831"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 167, "label": "User_2421", "shape": "dot", "size": 15, "title": "Risk Score: 0.5996"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 168, "label": "User_3979", "shape": "dot", "size": 15, "title": "Risk Score: 0.6470"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 169, "label": "User_4445", "shape": "dot", "size": 15, "title": "Risk Score: 0.5273"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 170, "label": "User_3562", "shape": "dot", "size": 15, "title": "Risk Score: 0.6130"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 171, "label": "User_4444", "shape": "dot", "size": 15, "title": "Risk Score: 0.4452"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 172, "label": "User_3240", "shape": "dot", "size": 15, "title": "Risk Score: 0.6294"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 173, "label": "User_1600", "shape": "dot", "size": 15, "title": "Risk Score: 0.4527"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 174, "label": "User_3560", "shape": "dot", "size": 15, "title": "Risk Score: 0.6199"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 175, "label": "User_3775", "shape": "dot", "size": 15, "title": "Risk Score: 0.4585"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 176, "label": "User_1565", "shape": "dot", "size": 15, "title": "Risk Score: 0.6003"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 177, "label": "User_2312", "shape": "dot", "size": 15, "title": "Risk Score: 0.6213"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 178, "label": "User_1376", "shape": "dot", "size": 15, "title": "Risk Score: 0.5668"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 179, "label": "User_3976", "shape": "dot", "size": 15, "title": "Risk Score: 0.4907"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 180, "label": "User_2451", "shape": "dot", "size": 15, "title": "Risk Score: 0.5843"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 181, "label": "User_4629", "shape": "dot", "size": 15, "title": "Risk Score: 0.5544"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 182, "label": "User_2819", "shape": "dot", "size": 15, "title": "Risk Score: 0.4466"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 183, "label": "User_4530", "shape": "dot", "size": 15, "title": "Risk Score: 0.6269"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 184, "label": "User_3113", "shape": "dot", "size": 15, "title": "Risk Score: 0.4104"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 185, "label": "User_3993", "shape": "dot", "size": 15, "title": "Risk Score: 0.4867"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 186, "label": "User_3351", "shape": "dot", "size": 15, "title": "Risk Score: 0.5650"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 187, "label": "User_1740", "shape": "dot", "size": 15, "title": "Risk Score: 0.4817"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 188, "label": "User_2110", "shape": "dot", "size": 15, "title": "Risk Score: 0.4832"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 189, "label": "User_4158", "shape": "dot", "size": 15, "title": "Risk Score: 0.4711"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 190, "label": "User_2471", "shape": "dot", "size": 15, "title": "Risk Score: 0.6071"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 191, "label": "User_1523", "shape": "dot", "size": 15, "title": "Risk Score: 0.5467"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 192, "label": "User_2765", "shape": "dot", "size": 15, "title": "Risk Score: 0.5422"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 193, "label": "User_3811", "shape": "dot", "size": 15, "title": "Risk Score: 0.5081"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 194, "label": "Fraudster_0_0", "shape": "dot", "size": 15, "title": "Risk Score: 0.5747"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 195, "label": "Fraudster_0_1", "shape": "dot", "size": 15, "title": "Risk Score: 0.5869"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 196, "label": "Fraudster_0_2", "shape": "dot", "size": 15, "title": "Risk Score: 0.5748"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 197, "label": "Fraudster_0_3", "shape": "dot", "size": 15, "title": "Risk Score: 0.5871"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 198, "label": "Fraudster_1_0", "shape": "dot", "size": 15, "title": "Risk Score: 0.5214"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 199, "label": "Fraudster_1_1", "shape": "dot", "size": 15, "title": "Risk Score: 0.5855"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 200, "label": "Fraudster_1_2", "shape": "dot", "size": 15, "title": "Risk Score: 0.5213"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 201, "label": "Fraudster_1_3", "shape": "dot", "size": 15, "title": "Risk Score: 0.5853"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 202, "label": "Fraudster_2_0", "shape": "dot", "size": 15, "title": "Risk Score: 0.5800"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 203, "label": "Fraudster_2_1", "shape": "dot", "size": 15, "title": "Risk Score: 0.6114"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 204, "label": "Fraudster_2_2", "shape": "dot", "size": 15, "title": "Risk Score: 0.5797"}, {"color": "#1f77b4", "font": {"color": "white"}, "id": 205, "label": "Fraudster_2_3", "shape": "dot", "size": 15, "title": "Risk Score: 0.6110"}]);
+                  edges = new vis.DataSet([{"from": 0, "to": 1, "value": 1109.58}, {"from": 2, "to": 3, "value": 141.06}, {"from": 4, "to": 5, "value": 1154.56}, {"from": 6, "to": 7, "value": 1119.19}, {"from": 8, "to": 9, "value": 1269.36}, {"from": 10, "to": 11, "value": 1461.82}, {"from": 12, "to": 13, "value": 1560.51}, {"from": 14, "to": 15, "value": 1373.57}, {"from": 16, "to": 17, "value": 733.86}, {"from": 18, "to": 19, "value": 425.37}, {"from": 20, "to": 21, "value": 917.38}, {"from": 22, "to": 23, "value": 418.89}, {"from": 24, "to": 25, "value": 588.8}, {"from": 26, "to": 27, "value": 1046.51}, {"from": 28, "to": 29, "value": 1490.44}, {"from": 30, "to": 31, "value": 350.45}, {"from": 32, "to": 33, "value": 92.56}, {"from": 34, "to": 35, "value": 1414.83}, {"from": 36, "to": 37, "value": 1803.0}, {"from": 38, "to": 39, "value": 504.76}, {"from": 40, "to": 41, "value": 211.17}, {"from": 42, "to": 43, "value": 1991.26}, {"from": 44, "to": 45, "value": 819.15}, {"from": 46, "to": 47, "value": 584.14}, {"from": 48, "to": 49, "value": 250.34}, {"from": 50, "to": 51, "value": 1565.95}, {"from": 52, "to": 53, "value": 1689.2}, {"from": 54, "to": 55, "value": 950.6}, {"from": 56, "to": 57, "value": 1336.55}, {"from": 58, "to": 59, "value": 476.13}, {"from": 60, "to": 61, "value": 598.77}, {"from": 62, "to": 63, "value": 1608.6}, {"from": 64, "to": 65, "value": 870.44}, {"from": 66, "to": 67, "value": 1745.67}, {"from": 68, "to": 69, "value": 951.1}, {"from": 70, "to": 71, "value": 1360.39}, {"from": 72, "to": 73, "value": 1915.88}, {"from": 74, "to": 75, "value": 1305.92}, {"from": 76, "to": 77, "value": 1972.86}, {"from": 78, "to": 79, "value": 885.56}, {"from": 80, "to": 81, "value": 104.03}, {"from": 82, "to": 83, "value": 1094.07}, {"from": 84, "to": 85, "value": 1840.63}, {"from": 86, "to": 87, "value": 1618.27}, {"from": 88, "to": 89, "value": 759.93}, {"from": 90, "to": 91, "value": 1461.79}, {"from": 92, "to": 93, "value": 454.41}, {"from": 94, "to": 95, "value": 1174.15}, {"from": 96, "to": 97, "value": 1789.21}, {"from": 98, "to": 99, "value": 913.42}, {"from": 100, "to": 101, "value": 1155.36}, {"from": 102, "to": 103, "value": 1280.4}, {"from": 104, "to": 105, "value": 1792.85}, {"from": 106, "to": 107, "value": 1928.82}, {"from": 108, "to": 109, "value": 1680.46}, {"from": 110, "to": 111, "value": 1724.26}, {"from": 112, "to": 113, "value": 836.64}, {"from": 114, "to": 115, "value": 885.51}, {"from": 116, "to": 117, "value": 189.8}, {"from": 118, "to": 119, "value": 1839.94}, {"from": 120, "to": 121, "value": 403.27}, {"from": 122, "to": 123, "value": 1138.47}, {"from": 124, "to": 125, "value": 868.24}, {"from": 126, "to": 127, "value": 941.6}, {"from": 128, "to": 129, "value": 1482.32}, {"from": 130, "to": 131, "value": 1126.73}, {"from": 132, "to": 133, "value": 721.89}, {"from": 134, "to": 135, "value": 466.56}, {"from": 136, "to": 137, "value": 882.25}, {"from": 138, "to": 139, "value": 1477.02}, {"from": 140, "to": 141, "value": 778.78}, {"from": 142, "to": 66, "value": 1620.6}, {"from": 143, "to": 144, "value": 1099.76}, {"from": 145, "to": 146, "value": 459.19}, {"from": 147, "to": 148, "value": 682.86}, {"from": 149, "to": 28, "value": 1168.38}, {"from": 150, "to": 151, "value": 1145.42}, {"from": 152, "to": 153, "value": 1880.82}, {"from": 154, "to": 155, "value": 1077.95}, {"from": 156, "to": 157, "value": 1778.67}, {"from": 158, "to": 159, "value": 1109.12}, {"from": 160, "to": 7, "value": 1930.95}, {"from": 161, "to": 162, "value": 1145.35}, {"from": 163, "to": 164, "value": 1188.08}, {"from": 165, "to": 166, "value": 1210.99}, {"from": 167, "to": 168, "value": 858.28}, {"from": 169, "to": 170, "value": 1429.24}, {"from": 171, "to": 172, "value": 1719.06}, {"from": 173, "to": 174, "value": 802.26}, {"from": 175, "to": 176, "value": 821.32}, {"from": 177, "to": 178, "value": 534.19}, {"from": 179, "to": 180, "value": 668.38}, {"from": 181, "to": 182, "value": 434.94}, {"from": 183, "to": 184, "value": 1874.02}, {"from": 127, "to": 185, "value": 972.06}, {"from": 186, "to": 187, "value": 194.65}, {"from": 7, "to": 188, "value": 47.91}, {"from": 189, "to": 190, "value": 567.08}, {"from": 191, "to": 101, "value": 1482.39}, {"from": 192, "to": 193, "value": 995.63}, {"from": 194, "to": 195, "value": 8305.63}, {"from": 195, "to": 196, "value": 8364.64}, {"from": 196, "to": 197, "value": 8368.86}, {"from": 197, "to": 194, "value": 8374.4}, {"from": 198, "to": 199, "value": 8728.56}, {"from": 199, "to": 200, "value": 8766.31}, {"from": 200, "to": 201, "value": 8679.19}, {"from": 201, "to": 198, "value": 8747.79}, {"from": 202, "to": 203, "value": 7117.43}, {"from": 203, "to": 204, "value": 7044.78}, {"from": 204, "to": 205, "value": 7023.91}, {"from": 205, "to": 202, "value": 7032.01}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+                      network.on("stabilizationProgress", function(params) {
+                          document.getElementById('loadingBar').removeAttribute("style");
+                          var maxWidth = 496;
+                          var minWidth = 20;
+                          var widthFactor = params.iterations/params.total;
+                          var width = Math.max(minWidth,maxWidth * widthFactor);
+                          document.getElementById('bar').style.width = width + 'px';
+                          document.getElementById('text').innerHTML = Math.round(widthFactor*100) + '%';
+                      });
+                      network.once("stabilizationIterationsDone", function() {
+                          document.getElementById('text').innerHTML = '100%';
+                          document.getElementById('bar').style.width = '496px';
+                          document.getElementById('loadingBar').style.opacity = 0;
+                          // really clean the dom element
+                          setTimeout(function () {document.getElementById('loadingBar').style.display = 'none';}, 500);
+                      });
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
